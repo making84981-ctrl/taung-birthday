@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>တောင်းတောင်းအတွက် လျှို့ဝှက်လက်ဆောင် 🎁</title>
+<script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+<style>
+  @import url('[https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap](https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap)');
+  * { box-sizing: border-box; font-family: 'Padauk', sans-serif; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #1a0b2e 0%, #3b1254 45%, #6d1b57 100%);
+    color: #fff;
+    overflow-x: hidden;
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .flame {
+    transform-origin: bottom center;
+    animation: flicker 0.28s infinite alternate;
+  }
+  @keyframes flicker {
+    0% { transform: scale(1) rotate(-3deg); }
+    100% { transform: scale(1.12) rotate(3deg); }
+  }
+  .pulse-ring {
+    animation: pulseRing 1.5s infinite;
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    70% { transform: scale(1.25); opacity: 0; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+  .polaroid {
+    background: #fff;
+    color: #1f2937;
+    padding: 10px 10px 26px 10px;
+    border-radius: 6px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+<canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+<div class="w-full max-w-md glass rounded-3xl p-6 shadow-2xl relative z-10">
+  <!-- Top Bar -->
+  <div class="flex items-center justify-between mb-5 text-xs text-purple-200">
+    <span id="stageBadge" class="px-3 py-1 rounded-full bg-white/10">✨ အဆင့် ၁ / ၅</span>
+    <button id="soundBtn" type="button" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition">
+      🔊 တေးသံဖွင့်မယ်
+    </button>
+  </div>
+
+  <!-- Stage 1: Passcode -->
+  <section id="stage1" class="space-y-5 text-center">
+    <div class="text-5xl">🔐🎁</div>
+    <div>
+      <h1 class="text-2xl font-bold text-pink-200">တောင်းတောင်းအတွက် လျှို့ဝှက်လက်ဆောင်</h1>
+      <p class="text-sm text-purple-100 mt-1">စကားဝှက် ၇ လုံး ရိုက်ထည့်ပါ</p>
+    </div>
+
+    <div id="pinDots" class="flex justify-center gap-2 my-2"></div>
+
+    <div class="grid grid-cols-3 gap-3 max-w-[240px] mx-auto">
+      <button type="button" data-digit="1" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">1</button>
+      <button type="button" data-digit="2" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">2</button>
+      <button type="button" data-digit="3" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">3</button>
+      <button type="button" data-digit="4" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">4</button>
+      <button type="button" data-digit="5" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">5</button>
+      <button type="button" data-digit="6" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">6</button>
+      <button type="button" data-digit="7" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">7</button>
+      <button type="button" data-digit="8" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">8</button>
+      <button type="button" data-digit="9" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">9</button>
+      <button type="button" id="clearPinBtn" class="py-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 text-sm font-bold transition">ရှင်း</button>
+      <button type="button" data-digit="0" class="pin-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold transition">0</button>
+      <button type="button" id="delPinBtn" class="py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-sm font-bold transition">⌫</button>
+    </div>
+    <p id="pinError" class="text-xs text-rose-300 min-h-[20px]"></p>
+  </section>
+
+  <!-- Stage 2: Candle Blowing -->
+  <section id="stage2" class="hidden space-y-6 text-center">
+    <div>
+      <h2 class="text-2xl font-bold text-amber-200">🎂 မွေးနေ့ဖယောင်းတိုင် မှုတ်မယ်</h2>
+      <p class="text-sm text-purple-100 mt-1">ဆုတောင်းပြီး ဖယောင်းတိုင်ကို နှိပ် (သို့) မှုတ်ပါ</p>
+    </div>
+
+    <div class="relative flex flex-col items-center justify-center py-6">
+      <div id="flame" class="flame w-6 h-10 rounded-full bg-gradient-to-t from-orange-500 via-yellow-300 to-white shadow-[0_0_24px_#facc15] mb-1"></div>
+      <div class="w-4 h-12 bg-gradient-to-b from-pink-300 to-rose-500 rounded-md"></div>
+      <div class="w-40 h-4 bg-amber-200 rounded-t-xl mt-1"></div>
+      <div class="w-48 h-14 bg-gradient-to-b from-pink-500 to-purple-700 rounded-b-2xl flex items-center justify-center text-sm font-bold tracking-wide shadow-lg">
+        HAPPY BIRTHDAY ⚽
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <button id="blowBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-bold shadow-lg hover:opacity-95 transition">
+        💨 ဖယောင်းတိုင် မှုတ်လိုက်ပြီ
+      </button>
+      <button id="micBlowBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-xs transition">
+        🎤 Mic ဖြင့် အမှန်တကယ် မှုတ်ရန် စမ်းကြည့်မယ်
+      </button>
+    </div>
+    <p id="candleStatus" class="text-xs text-amber-200 min-h-[20px]"></p>
+    <button id="toStage3Btn" type="button" class="hidden w-full py-3 rounded-2xl bg-emerald-400 text-slate-950 font-bold transition">
+      ဆက်သွားမယ် →
+    </button>
+  </section>
+
+  <!-- Stage 3: Feed Cake (Evasive No Button) -->
+  <section id="stage3" class="hidden space-y-6 text-center relative">
+    <div>
+      <h2 class="text-2xl font-bold text-pink-200">🍰 ကိတ်မုန့်ခွံ့ကျွေးမယ်နော်</h2>
+      <p class="text-sm text-purple-100 mt-1">မွေးနေ့ကိတ် တစ်လုတ် စားမလား?</p>
+    </div>
+
+    <div class="text-6xl py-2">🎂😋</div>
+
+    <div class="relative h-28 flex items-center justify-center gap-4">
+      <button id="yesCakeBtn" type="button" class="px-6 py-3 rounded-2xl bg-emerald-400 text-slate-950 font-bold shadow-lg hover:scale-105 transition z-10">
+        စားမယ် 😍
+      </button>
+      <button id="noCakeBtn" type="button" class="px-6 py-3 rounded-2xl bg-rose-500/80 text-white font-bold shadow-lg transition-all duration-150">
+        မစားဘူး 😜
+      </button>
+    </div>
+    <p id="cakeMsg" class="text-sm text-emerald-200 min-h-[24px]"></p>
+  </section>
+
+  <!-- Stage 4: Hold to Pulse Heart & 3 Rewards -->
+  <section id="stage4" class="hidden space-y-5 text-center">
+    <div>
+      <h2 class="text-2xl font-bold text-rose-200">💗 နှလုံးခုန်သံကို ဖိထားပါ</h2>
+      <p class="text-sm text-purple-100 mt-1">အနီရောင် အသည်းပုံလေးကို ဖိထားပြီး ၁၀၀% ပြည့်အောင် ဖြည့်ပါ</p>
+    </div>
+
+    <div class="relative flex items-center justify-center py-4">
+      <div class="pulse-ring absolute w-28 h-28 rounded-full bg-rose-500/30"></div>
+      <button id="holdHeartBtn" type="button" class="relative w-28 h-28 rounded-full bg-gradient-to-tr from-rose-600 to-pink-400 flex items-center justify-center text-5xl shadow-xl select-none active:scale-95 transition">
+        ❤️
+      </button>
+    </div>
+
+    <div class="w-full bg-white/10 rounded-full h-3 overflow-hidden">
+      <div id="heartBar" class="h-full bg-gradient-to-r from-pink-400 to-rose-500 w-0 transition-all duration-100"></div>
+    </div>
+    <p id="heartPct" class="text-xs text-rose-200">0%</p>
+
+    <div id="rewardBox" class="hidden space-y-2.5 pt-2 text-left">
+      <p class="text-center text-sm font-bold text-amber-200">🎁 လက်ဆောင် ၃ မျိုးထဲက တစ်ခု ရွေးပါ</p>
+      <button type="button" data-reward="1" class="reward-btn w-full p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-sm transition">
+        ⚽ ဘောလုံးပွဲအတွက် အားပေးစကား & Snack Pass
+      </button>
+      <button type="button" data-reward="2" class="reward-btn w-full p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-sm transition">
+        🍜 ကြိုက်တဲ့ မုန့်တစ်မျိုး လိုက်ကျွေးမယ့် Voucher
+      </button>
+      <button type="button" data-reward="3" class="reward-btn w-full p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-sm transition">
+        🤗 အထူး Hug & VIP မွေးနေ့ဆုတောင်း
+      </button>
+      <p id="rewardPicked" class="text-xs text-center text-amber-300 pt-1"></p>
+      <button id="toStage5Btn" type="button" class="w-full py-3 rounded-2xl bg-pink-400 text-slate-950 font-bold mt-2 transition">
+        မွေးနေ့စာနဲ့ ဓာတ်ပုံဆီ သွားမယ် →
+      </button>
+    </div>
+  </section>
+
+  <!-- Stage 5: Birthday Letter & Polaroid Uploader -->
+  <section id="stage5" class="hidden space-y-5">
+    <div class="text-center">
+      <h2 class="text-2xl font-bold text-pink-200">💌 မွေးနေ့စာနဲ့ အမှတ်တရ Polaroid</h2>
+      <p class="text-xs text-purple-200 mt-1">December 5th · Happy Birthday Taung Taung</p>
+    </div>
+
+    <div class="bg-white/10 rounded-2xl p-4 text-sm leading-relaxed text-purple-50 space-y-2">
+      <p class="font-bold text-amber-200">ချစ်ရတဲ့ တောင်းတောင်းအတွက် —</p>
+      <p>မွေးနေ့မှာ ပျော်ရွှင်ကျန်းမာပြီး ကိုယ်လုပ်သမျှ ဘောလုံးပွဲတွေ၊ အိပ်မက်တွေ အားလုံး အောင်မြင်ပါစေလို့ ဆုတောင်းပေးပါတယ်။</p>
+      <p>အမြဲတမ်း အပြုံးတွေနဲ့ ပျော်ရွှင်နေတာ မြင်ချင်ပါတယ်နော်။ 🎉🎂</p>
+    </div>
+
+    <div class="flex flex-col items-center space-y-3">
+      <div class="polaroid w-56 text-center">
+        <img id="polaroidImg" src="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' width='300' height='260' viewBox='0 0 300 260'%3E%3Crect width='300' height='260' fill='%23fce7f3'/%3E%3Ctext x='50%25' y='46%25' dominant-baseline='middle' text-anchor='middle' fill='%239d174d' font-size='44'%3E%F0%9F%8E%82%3C/text%3E%3Ctext x='50%25' y='68%25' dominant-baseline='middle' text-anchor='middle' fill='%23831843' font-size='16'%3E%E1%80%95%E1%80%B6%E1%80%B3%E1%80%90%E1%80%B6%E1%80%95%E1%80%B6%E1%80%94%E1%80%B6%E1%80%9A%E1%80%B0%E1%80%9E%E1%80%84%E1%80%B7%E1%80%B7%E1%80%BA%E1%80%95%E1%80%B6%E1%80%B3%E1%80%99%E1%80%BA%E1%80%AC%E1%80%B8%3C/text%3E%3C/svg%3E" alt="Polaroid memory" class="w-full h-48 object-cover rounded-sm bg-pink-100" />
+        <p id="polaroidCaption" class="mt-2 text-xs font-bold text-gray-700">Taung Taung · Dec 5</p>
+      </div>
+
+      <label class="cursor-pointer px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+        📷 ဓာတ်ပုံ ရွေးထည့်မယ်
+        <input id="photoInput" type="file" accept="image/*" class="hidden" />
+      </label>
+    </div>
+
+    <button id="restartBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-xs transition">
+      ↻ အစကနေ ပြန်ကြည့်မယ်
+    </button>
+  </section>
+</div>
+
+<script>
+(() => {
+  const PASSCODE = "2010125";
+  let currentPin = "";
+  let heartProgress = 0;
+  let holdTimer = null;
+  let audioCtx = null;
+  let soundOn = false;
+
+  const stages = [1, 2, 3, 4, 5].map(n => document.getElementById("stage" + n));
+  const stageBadge = document.getElementById("stageBadge");
+  const pinDots = document.getElementById("pinDots");
+  const pinError = document.getElementById("pinError");
+
+  function playTone(freq = 523.25, duration = 0.14) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  document.getElementById("soundBtn").addEventListener("click", (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.textContent = soundOn ? "🔊 တေးသံဖွင့်ထားသည်" : "🔇
+  
